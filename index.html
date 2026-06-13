@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tmusic - Chilling Soundwaves</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- Chart.js for Premium Analytics Dashboard -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- AUTH OVERLAY MODAL -->
+  <div id="auth-overlay" class="auth-overlay">
+    <div class="auth-card">
+      <div class="logo">
+        <i class="fa-solid fa-music"></i>
+        <span>Tmusic</span>
+      </div>
+      <h2 style="text-align: center; margin-bottom: 4px;" id="auth-title">Sign In</h2>
+      <p style="text-align: center; font-size: 13px; color: var(--text-muted); margin-bottom: 16px;" id="auth-subtitle">
+        Enter credentials to start listening
+      </p>
+
+      <div class="form-group">
+        <label for="auth-email">Email Address</label>
+        <input type="email" id="auth-email" value="user@spotify.com" placeholder="name@example.com">
+      </div>
+      <div class="form-group">
+        <label for="auth-password">Password</label>
+        <input type="password" id="auth-password" value="password123" placeholder="••••••••">
+      </div>
+
+      <!-- OTP Form Group (hidden by default) -->
+      <div class="form-group" id="otp-group" style="display: none;">
+        <label for="auth-otp" style="color: var(--spotify-green);">Enter 2FA OTP Code (Check Console/Logs)</label>
+        <input type="text" id="auth-otp" placeholder="6-digit code">
+      </div>
+
+      <button class="btn-primary" id="auth-btn-submit" style="width: 100%; margin-top: 10px;">
+        Sign In
+      </button>
+
+      <button class="btn-secondary" id="auth-btn-google" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;">
+        <i class="fa-brands fa-google" style="color: #ea4335;"></i> Sign In with Google
+      </button>
+
+      <p style="text-align: center; font-size: 13px; color: var(--text-muted); margin-top: 10px;">
+        Don't have an account? 
+        <span id="auth-toggle-link" style="color: var(--spotify-green); cursor: pointer; text-decoration: underline;">
+          Sign Up
+        </span>
+      </p>
+      
+      <div style="font-size: 11px; color: var(--text-muted); text-align: center; border-top: 1px solid var(--border-color); padding-top: 12px; line-height: 1.5;">
+        Demo accounts:<br>
+        Admin: <b>admin@tmusic.com</b> / admin123<br>
+        Free User: <b>user@spotify.com</b> / password123<br>
+        Premium User: <b>premium@spotify.com</b> / password123
+      </div>
+    </div>
+  </div>
+
+  <!-- AUDIO ADS OVERLAY (For Free Tier accounts) -->
+  <div id="ad-overlay" class="ad-overlay">
+    <div class="ad-icon">
+      <i class="fa-solid fa-rectangle-ad"></i>
+    </div>
+    <h1 style="font-size: 32px; font-weight: 700;">Sponsored Announcement</h1>
+    <p style="font-size: 16px; color: var(--text-muted); max-width: 500px;" id="ad-text">
+      Please enjoy this brief message from our sponsor. Playback will resume shortly.
+    </p>
+    <div style="font-weight: 600; font-size: 14px; background: rgba(255,255,255,0.05); padding: 8px 20px; border-radius: 20px; margin: 10px 0;">
+      Time remaining: <span id="ad-timer" style="color: var(--spotify-green);">15</span>s
+    </div>
+    <button class="btn-accent" id="ad-upgrade-btn">
+      <i class="fa-solid fa-bolt"></i> Remove Ads with Premium
+    </button>
+  </div>
+
+  <!-- SKIPPABLE VIDEO ADS OVERLAY (Plays before hosting Jam rooms) -->
+  <div id="video-ad-overlay" class="video-ad-overlay">
+    <h2 style="margin-bottom: 16px;">Sponsor Presentation</h2>
+    <div class="video-ad-mockup">
+      <!-- Simulated video content -->
+      <div style="text-align: center;">
+        <i class="fa-solid fa-play" style="font-size: 48px; color: var(--spotify-green); opacity: 0.5;"></i>
+        <div style="margin-top: 14px; font-weight: 600; font-size: 18px;">Tmusic Chilling Soundtracks Premium Advertisement</div>
+        <p style="color: var(--text-muted); font-size: 14px; margin-top: 6px;">Relaxing sounds, zero interruptions, high-fidelity acoustics.</p>
+      </div>
+      <!-- Countdown timer -->
+      <button class="video-ad-skip-btn" id="video-ad-skip-btn" disabled>Skip Ad in 5s</button>
+    </div>
+  </div>
+
+  <!-- STRIPE CHECKOUT MODAL (Simulated Credit Card details) -->
+  <div id="stripe-checkout-modal" class="overlay-modal">
+    <div class="modal-card" style="width: 420px;">
+      <h3 style="display: flex; align-items: center; justify-content: space-between;">
+        <span>Stripe Checkout Payment</span>
+        <i class="fa-brands fa-stripe" style="font-size: 42px; color: #6366f1;"></i>
+      </h3>
+      <p style="font-size: 13px; color: var(--text-muted);">
+        Activate your Tmusic Premium subscription securely.
+      </p>
+
+      <div class="stripe-cc-box">
+        <div class="stripe-brand-bar">
+          <span>Tmusic Premium Plan</span>
+          <span style="font-size: 16px; color: white;">$9.99/mo</span>
+        </div>
+        
+        <div class="form-group">
+          <label style="color: #94a3b8;">Card Number</label>
+          <input type="text" id="stripe-card-no" value="4242 4242 4242 4242" placeholder="4242 4242 4242 4242" style="background:#0f172a; border-color:#334155;">
+        </div>
+
+        <div style="display: flex; gap: 12px;">
+          <div class="form-group" style="flex: 1;">
+            <label style="color: #94a3b8;">Expires</label>
+            <input type="text" id="stripe-card-exp" value="12/28" placeholder="MM/YY" style="background:#0f172a; border-color:#334155;">
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label style="color: #94a3b8;">CVC</label>
+            <input type="password" id="stripe-card-cvc" value="123" placeholder="123" style="background:#0f172a; border-color:#334155;">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label style="color: #94a3b8;">Cardholder Name</label>
+          <input type="text" id="stripe-card-name" value="Developer User" placeholder="John Doe" style="background:#0f172a; border-color:#334155;">
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 8px;">
+        <button class="btn-secondary" id="stripe-checkout-close" style="padding: 8px 18px;">Cancel</button>
+        <button class="btn-primary" id="stripe-checkout-pay" style="padding: 8px 24px; background: #6366f1; color: white;">
+          Pay $9.99
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARTIST PROFILE LIGHTBOX MODAL -->
+  <div id="artist-profile-modal" class="overlay-modal">
+    <div class="modal-card" style="padding: 0; overflow: hidden; width: 480px;">
+      <button class="close-lyrics-btn" id="artist-modal-close" style="position: absolute; top: 12px; right: 12px; z-index: 10; width:36px; height:36px;">
+        <i class="fa-solid fa-times"></i>
+      </button>
+      
+      <div class="artist-header-banner" id="artist-modal-banner" style="background-image: url('https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=600');">
+        <div class="artist-header-content">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span class="badge-premium" style="background: #00b4d8; color: black; font-size: 8px;">VERIFIED ARTIST</span>
+          </div>
+          <h2 id="artist-modal-name" style="font-size: 26px; font-weight: 700;">Aether Flow</h2>
+        </div>
+      </div>
+
+      <div style="padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 13px; color: var(--text-muted);" id="artist-modal-followers">124,302 followers</span>
+          <button class="btn-primary" id="artist-modal-follow-btn" style="padding: 6px 16px; font-size: 12px;">Follow</button>
+        </div>
+
+        <div>
+          <h4 style="font-size: 12px; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; margin-bottom: 6px;">Biography</h4>
+          <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5;" id="artist-modal-bio">
+            Ambient chilling tunes.
+          </p>
+        </div>
+
+        <div>
+          <h4 style="font-size: 12px; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; margin-bottom: 8px;">Popular Releases</h4>
+          <div style="display: flex; flex-direction: column; gap: 8px;" id="artist-modal-releases-container">
+            <!-- Artist top releases -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP WRAPPER -->
+  <div class="app-container">
+    
+    <!-- LEFT SIDEBAR -->
+    <div class="sidebar">
+      <div class="logo">
+        <i class="fa-solid fa-music"></i>
+        <span>Tmusic</span>
+      </div>
+
+      <div class="menu-group">
+        <span class="menu-title">Discover</span>
+        <div class="menu-item active" data-view="home">
+          <i class="fa-solid fa-house"></i>
+          <span>Home</span>
+        </div>
+        <div class="menu-item" data-view="search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <span>Search</span>
+        </div>
+        <div class="menu-item" data-view="library">
+          <i class="fa-solid fa-compact-disc"></i>
+          <span>Your Library</span>
+        </div>
+      </div>
+
+      <div class="menu-group">
+        <span class="menu-title">Features</span>
+        <div class="menu-item" data-view="jam">
+          <i class="fa-solid fa-users"></i>
+          <span>Jam & Jam Room</span>
+        </div>
+        <div class="menu-item" data-view="artist">
+          <i class="fa-solid fa-circle-user"></i>
+          <span>Artist Portal</span>
+        </div>
+        <!-- ADMIN PANEL TAB (only visible for admins) -->
+        <div class="menu-item" data-view="admin" id="sidebar-admin-item" style="display: none; border: 1px solid rgba(245,158,11,0.3); background: rgba(245,158,11,0.05);">
+          <i class="fa-solid fa-user-shield" style="color: #f59e0b;"></i>
+          <span style="color: #f59e0b; font-weight: 600;">Admin Panel</span>
+        </div>
+      </div>
+
+      <!-- BANNER AD UNDER SIDEBAR -->
+      <div class="ads-banner-container" id="sidebar-ad-space">
+        <div>
+          <div class="ads-banner-title">SPONSORED AD</div>
+          <div class="ads-banner-text" style="font-size: 11px; margin-top: 4px;">Listen without limits. Upgrade to Premium!</div>
+        </div>
+      </div>
+
+      <div class="menu-group" style="margin-top: auto;">
+        <div class="menu-item" data-view="billing" id="sidebar-billing-item" style="border: 1px solid rgba(0, 180, 216, 0.3); background: rgba(0, 180, 216, 0.05);">
+          <i class="fa-solid fa-gem" style="color: var(--spotify-green);"></i>
+          <span style="color: white; font-weight: 600;">Upgrade Premium</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN PANEL -->
+    <div class="main-content">
+      
+      <!-- TOP NAV -->
+      <div class="top-nav">
+        <div>
+          <span class="offline-badge" id="offline-indicator">
+            <i class="fa-solid fa-plane"></i> Offline Sandbox Mode
+          </span>
+        </div>
+        
+        <div class="user-profile" id="user-profile-btn">
+          <img id="nav-user-avatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=80" alt="Avatar">
+          <span id="nav-user-email">guest@music.com</span>
+          <span class="badge-premium" id="nav-user-badge" style="display:none;">PREMIUM</span>
+          <i class="fa-solid fa-sign-out-alt" id="logout-btn" title="Logout" style="margin-left: 8px;"></i>
+        </div>
+      </div>
+
+      <!-- HOME VIEW -->
+      <div id="home-view" class="view-section active">
+        <!-- Banner -->
+        <div class="promo-banner">
+          <div class="promo-content">
+            <span class="promo-tag">Tmusic Chilling Jam</span>
+            <h1 class="promo-title">Listen together in real-time</h1>
+            <p class="promo-desc">Synchronize music playback across different browser tabs instantly. Open multiple tabs to test the real-time sync!</p>
+            <div style="margin-top: 8px; display: flex; gap: 12px;">
+              <button class="btn-primary" id="banner-jam-btn">Launch Jam Room</button>
+              <button class="btn-secondary" id="banner-premium-btn">Upgrade VIP</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recently Played (Spotify extension) -->
+        <div id="recently-played-section" style="display: none;">
+          <div class="section-header">
+            <h2 class="section-title">Recently Played</h2>
+          </div>
+          <div class="cards-grid" id="recently-played-grid" style="grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));">
+            <!-- Dynamic recently played cards -->
+          </div>
+        </div>
+
+        <!-- New Releases -->
+        <div>
+          <div class="section-header">
+            <h2 class="section-title">New Releases</h2>
+          </div>
+          <div class="cards-grid" id="album-releases-grid">
+            <!-- Dynamic Album Cards -->
+          </div>
+        </div>
+
+        <!-- Playlists -->
+        <div>
+          <div class="section-header">
+            <h2 class="section-title">Your Playlists</h2>
+            <a href="#" class="section-link" id="create-playlist-btn"><i class="fa-solid fa-plus"></i> Create Playlist</a>
+          </div>
+          <div class="cards-grid" id="playlists-grid">
+            <!-- Dynamic Playlists -->
+          </div>
+        </div>
+
+        <!-- Horizontal Banner Ad -->
+        <div class="ads-banner-container" id="home-ad-space">
+          <div style="display: flex; align-items: center; gap: 16px;">
+            <div class="ads-banner-title" style="padding: 4px 8px; background: rgba(0,180,216,0.1); border-radius: 4px;">Sponsored</div>
+            <div class="ads-banner-text">Enjoying Tmusic? Unlock Offline downloads and remove audio ads with Premium.</div>
+          </div>
+          <button class="btn-accent" id="home-ad-upgrade-btn" style="padding: 6px 16px; font-size: 12px;">Get Premium</button>
+        </div>
+      </div>
+
+      <!-- SEARCH VIEW -->
+      <div id="search-view" class="view-section">
+        <div class="section-header">
+          <h2 class="section-title">Search Catalog</h2>
+        </div>
+        
+        <div class="search-box" style="width: 100%; max-width: 500px; margin-bottom: 16px;">
+          <i class="fa-solid fa-magnifying-glass" style="color: var(--text-muted);"></i>
+          <input type="text" id="search-input" placeholder="Search by tracks, artists, or keywords in synced lyrics...">
+        </div>
+
+        <div id="search-results-section" style="display: none;">
+          <h3 style="font-size: 16px; margin-bottom: 12px; color: var(--text-muted);">Tracks Matches</h3>
+          <table class="track-table">
+            <thead>
+              <tr>
+                <th class="track-index-col">#</th>
+                <th>Title</th>
+                <th>Album</th>
+                <th></th>
+                <th><i class="fa-solid fa-clock"></i></th>
+              </tr>
+            </thead>
+            <tbody id="search-results-table-body">
+              <!-- Dynamic search rows -->
+            </tbody>
+          </table>
+        </div>
+        
+        <div id="lyrics-search-results-section" style="display: none; margin-top: 24px;">
+          <h3 style="font-size: 16px; margin-bottom: 12px; color: var(--text-muted);">Matches inside Synced Lyrics</h3>
+          <div style="display: flex; flex-direction: column; gap: 12px;" id="lyrics-matches-container">
+            <!-- Synced lyrics search snippet matches -->
+          </div>
+        </div>
+      </div>
+
+      <!-- LIBRARY VIEW -->
+      <div id="library-view" class="view-section">
+        <div class="section-header">
+          <h2 class="section-title">Your Library</h2>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px;">
+          <!-- Liked Songs Playlist -->
+          <div class="glass-panel" style="gap: 12px;">
+            <h3 style="display: flex; align-items: center; gap: 10px; color: #ff4d6d;">
+              <i class="fa-solid fa-heart"></i> Liked Songs
+            </h3>
+            <p style="color: var(--text-muted); font-size: 13px;">Tracks you marked as favorite will aggregate here automatically.</p>
+            <div style="max-height: 350px; overflow-y: auto;">
+              <table class="track-table" style="font-size: 13px;">
+                <tbody id="liked-songs-table-body">
+                  <!-- Liked songs listing -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Offline / Cached Files Playlist -->
+          <div class="glass-panel" style="gap: 12px;">
+            <h3 style="display: flex; align-items: center; gap: 10px; color: var(--spotify-green);">
+              <i class="fa-solid fa-arrow-down-to-bracket"></i> Offline Downloads
+            </h3>
+            <p style="color: var(--text-muted); font-size: 13px;">Tracks securely stored in local cache. Available when offline indicator is active.</p>
+            
+            <div id="library-empty" style="text-align: center; padding: 36px 0;">
+              <i class="fa-solid fa-cloud-arrow-down" style="font-size: 32px; color: var(--text-muted); margin-bottom: 8px;"></i>
+              <div style="font-size: 14px; font-weight:600;">No cached tracks found</div>
+            </div>
+
+            <div id="library-content" style="display: none; max-height: 350px; overflow-y: auto;">
+              <table class="track-table" style="font-size: 13px;">
+                <tbody id="library-tracks-body">
+                  <!-- Offline tracks listing -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- JAM VIEW -->
+      <div id="jam-view" class="view-section">
+        <div class="section-header">
+          <h2 class="section-title">Jam Synchronization Room</h2>
+        </div>
+
+        <div class="jam-grid">
+          <!-- Room Config Panels -->
+          <div style="display: flex; flex-direction: column; gap: 24px;">
+            <!-- Create Room -->
+            <div class="glass-panel">
+              <h3 style="display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-tower-broadcast" style="color: var(--spotify-green);"></i>
+                Host a Group Session
+              </h3>
+              <p style="color: var(--text-muted); font-size: 13px;">
+                Control music playback and allow other browser tabs to synchronize with your player state in real-time.
+              </p>
+              <div class="form-group" style="margin-top: 8px;">
+                <label for="jam-create-name">Room Broadcast Name</label>
+                <input type="text" id="jam-create-name" value="Chilling Soundwave Lounge" placeholder="e.g. Afternoon Lofi Room">
+              </div>
+              <button class="btn-primary" id="jam-btn-create" style="width: fit-content; margin-top: 8px;">
+                Open Room & Start Broadcast
+              </button>
+
+              <!-- Active Room Info -->
+              <div id="jam-active-host-panel" style="display: none; border-top: 1px solid var(--border-color); padding-top: 16px; margin-top: 8px; flex-direction: column; gap: 12px;">
+                <div style="font-size: 14px; display: flex; justify-content: space-between;">
+                  <span>Active Jam Room: <b id="jam-lbl-room-name" style="color: var(--spotify-green);">None</b></span>
+                  <span class="badge-premium" style="background: var(--spotify-green); color: black;">HOSTING</span>
+                </div>
+                <div class="form-group">
+                  <label>Share Invite Link (Open in another tab/window)</label>
+                  <div style="display: flex; gap: 8px;">
+                    <input type="text" id="jam-invite-url" readonly style="flex: 1; font-family: monospace; font-size: 11px;">
+                    <button class="btn-secondary" id="jam-btn-copy" style="padding: 0 16px;">Copy</button>
+                  </div>
+                </div>
+                <h4 style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Connected Listeners:</h4>
+                <div class="jam-members-list" id="jam-members-list-container">
+                  <!-- Members tags list -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Join Room -->
+            <div class="glass-panel">
+              <h3 style="display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-circle-play" style="color: var(--accent-purple);"></i>
+                Join a Group Session
+              </h3>
+              <p style="color: var(--text-muted); font-size: 13px;">
+                Sync your tab player controls directly to the host room broadcast. Your play controls will be locked to the host's timeline.
+              </p>
+              <div class="form-group" style="margin-top: 8px;">
+                <label for="jam-join-name">Room Broadcast Name</label>
+                <input type="text" id="jam-join-name" value="Chilling Soundwave Lounge" placeholder="Enter room name">
+              </div>
+              <div class="form-group">
+                <label for="jam-join-username">Your Nickname</label>
+                <input type="text" id="jam-join-username" value="Chilling Guest" placeholder="Choose nickname">
+              </div>
+              <button class="btn-accent" id="jam-btn-join" style="width: fit-content; margin-top: 8px;">
+                Join Room Sync
+              </button>
+
+              <!-- Connected state status -->
+              <div id="jam-active-member-panel" style="display: none; border-top: 1px solid var(--border-color); padding-top: 16px; margin-top: 8px; flex-direction: column; gap: 12px;">
+                <div style="font-size: 14px;">
+                  Connected to Jam: <b id="jam-lbl-member-room" style="color: var(--accent-purple);">None</b>
+                </div>
+                <p style="color: var(--text-muted); font-size: 13px;">
+                  🎧 Playback, duration sliders, and song cues are now locked to the broadcast host. Double-click another tab to play music and watch this tab sync in real-time.
+                </p>
+                <button class="btn-secondary" id="jam-btn-leave" style="width: fit-content;">Leave Room</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Jam Chat Box & Emojis Panel (New Spotify extension!) -->
+          <div class="glass-panel">
+            <h3><i class="fa-solid fa-comments"></i> Jam Live Chat & Reactions</h3>
+            <p style="color: var(--text-muted); font-size: 13px;">
+              Communicate and react in real-time with other tab listeners connected to the same room.
+            </p>
+            
+            <div class="jam-chat-box">
+              <div class="emoji-tray">
+                <span class="emoji-btn" data-emoji="❤️">❤️</span>
+                <span class="emoji-btn" data-emoji="😂">😂</span>
+                <span class="emoji-btn" data-emoji="🔥">🔥</span>
+                <span class="emoji-btn" data-emoji="😮">😮</span>
+                <span class="emoji-btn" data-emoji="👍">👍</span>
+                <span class="emoji-btn" data-emoji="🎉">🎉</span>
+              </div>
+              
+              <div class="jam-chat-messages" id="jam-chat-message-list">
+                <div class="chat-message-bubble" style="background:transparent; border:none; padding:0; color:var(--text-muted);">
+                  Welcome to Jam chat! Messages will sync in real-time across tabs.
+                </div>
+              </div>
+              
+              <div class="jam-chat-input-bar">
+                <input type="text" id="jam-chat-text-input" placeholder="Type a message..." disabled>
+                <button class="btn-primary" id="jam-chat-btn-send" style="padding: 6px 14px; border-radius: 8px; font-size: 12px;" disabled>Send</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ARTIST PORTAL VIEW -->
+      <div id="artist-view" class="view-section">
+        <div class="section-header">
+          <h2 class="section-title">Artist Dashboard & Royalty Engine</h2>
+          <span class="badge-premium" style="background: var(--spotify-green); color: black;">VERIFIED ARTIST</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 32px;">
+          <!-- Left side: Upload and Splits -->
+          <div style="display: flex; flex-direction: column; gap: 24px;">
+            <div class="glass-panel">
+              <h3 style="margin-bottom: 12px;"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Self-Created Track</h3>
+              
+              <div class="form-group">
+                <label for="upload-title">Track Title</label>
+                <input type="text" id="upload-title" placeholder="e.g. Blue Sunset Breeze">
+              </div>
+
+              <div class="form-group">
+                <label for="upload-audio">Audio URL / Sound Source</label>
+                <select id="upload-audio">
+                  <option value="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3">Chilling SoundHelix Track 5</option>
+                  <option value="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3">Chilling SoundHelix Track 6</option>
+                  <option value="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3">Chilling SoundHelix Track 7</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="upload-youtube" style="color: var(--spotify-green);">YouTube Verification Proof URL (Mandatory for Auto-Approve Verification)</label>
+                <input type="text" id="upload-youtube" placeholder="https://www.youtube.com/watch?v=xxxxxxxxxxx" value="https://www.youtube.com/watch?v=acoustic_chill_sunset">
+              </div>
+
+              <div class="form-group">
+                <label for="upload-lyrics">Synced Lyrics Formatting (Use standard [mm:ss] format per line for synchronization)</label>
+                <textarea id="upload-lyrics" rows="5" placeholder="[00:00] (Acoustic Guitar Intro)&#10;[00:05] Close your eyes, feel the blue breeze wash in...&#10;[00:10] Chilling out under the starlight sky"></textarea>
+              </div>
+
+              <!-- Split Sheet Section -->
+              <h4 style="font-size: 14px; margin-top: 10px; border-bottom: 1px solid var(--border-color); padding-bottom: 6px;">
+                <i class="fa-solid fa-percent"></i> Split Sheet Configuration (Royalty Distribution %)
+              </h4>
+              
+              <div style="display: flex; flex-direction: column; gap: 10px;" id="split-sheets-container">
+                <div class="split-contributor-row">
+                  <input type="text" class="split-name" value="Aether Flow" placeholder="Contributor name" style="flex: 2;">
+                  <input type="text" class="split-role" value="Lead Vocal/Composer" placeholder="Role" style="flex: 2;">
+                  <input type="number" class="split-pct" value="70" placeholder="%" style="width: 80px;">
+                  <span style="color: var(--text-muted);">%</span>
+                </div>
+                <div class="split-contributor-row">
+                  <input type="text" class="split-name" placeholder="Contributor name" value="John Producer" style="flex: 2;">
+                  <input type="text" class="split-role" placeholder="Role" value="Audio Producer" style="flex: 2;">
+                  <input type="number" class="split-pct" value="30" placeholder="%" style="width: 80px;">
+                  <span style="color: var(--text-muted);">%</span>
+                </div>
+              </div>
+              <button class="btn-secondary" id="artist-add-contributor-btn" style="width: fit-content; padding: 6px 14px; font-size: 12px; margin-top: 8px;">
+                <i class="fa-solid fa-plus"></i> Add Contributor
+              </button>
+
+              <button class="btn-primary" id="artist-btn-upload" style="margin-top: 16px; width: fit-content;">
+                Start Transcoding & Publish Track
+              </button>
+            </div>
+
+            <!-- Transcoding logs logs terminal -->
+            <div class="glass-panel" id="transcoding-worker-logs-panel" style="display: none; background: #020617; border: 1px solid var(--spotify-green);">
+              <h4 style="color: var(--spotify-green); display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-microchip"></i> Background Transcoder Pipeline logs
+              </h4>
+              <div id="transcoder-logs-console" style="font-family: monospace; font-size: 12px; color: #a5f3fc; display: flex; flex-direction: column; gap: 6px; padding: 12px; height: 160px; overflow-y: auto;">
+                <!-- Logs print here -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Right side: Royalty metrics & analytics -->
+          <div style="display: flex; flex-direction: column; gap: 24px;">
+            <div class="glass-panel">
+              <h3><i class="fa-solid fa-file-invoice-dollar"></i> Royalty Settlement</h3>
+              <p style="color: var(--text-muted); font-size: 13px;">
+                Calculated dynamically from verified stream logs. Filters click-farm bots.
+              </p>
+              
+              <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 12px;">
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+                  <span style="color: var(--text-muted);">Total Streams Analyzed:</span>
+                  <span id="royalty-total-streams" style="font-weight: 700;">0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+                  <span style="color: var(--text-muted); color: #ef4444;">Click-Farm/Fraud Filtered:</span>
+                  <span id="royalty-fraud-blocked" style="font-weight: 700; color: #ef4444;">0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+                  <span style="color: var(--text-muted);">Royalty Rate per stream:</span>
+                  <span id="royalty-rate" style="font-weight: 700; color: var(--spotify-green);">$0.0040</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+                  <span style="color: var(--text-muted);">Payout Balance:</span>
+                  <span id="royalty-earnings" style="font-weight: 700; font-size: 18px; color: var(--spotify-green);">$0.00</span>
+                </div>
+              </div>
+
+              <!-- Payout triggers -->
+              <button class="btn-accent" id="royalty-btn-settle" style="width: 100%; margin-top: 8px;">
+                <i class="fa-solid fa-money-bill-transfer"></i> Withdraw Payout Balance
+              </button>
+            </div>
+
+            <div class="glass-panel">
+              <h3><i class="fa-solid fa-chart-line"></i> Demographics & Device Logs</h3>
+              <div style="height: 180px; position: relative;">
+                <canvas id="analytics-chart-canvas"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN PANEL VIEW (New View!) -->
+      <div id="admin-view" class="view-section">
+        <div class="section-header">
+          <h2 class="section-title">Admin Management Console</h2>
+          <span class="badge-premium" style="background: #f59e0b; color: black;">ROOT ADMIN</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 32px;">
+          <!-- Left side: Moderation list -->
+          <div class="glass-panel">
+            <h3><i class="fa-solid fa-circle-check" style="color: #f59e0b;"></i> Track Moderation & Youtube verification</h3>
+            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 12px;">
+              Verify tracks submitted by artists. Verify and match the Youtube verification proof link before approving to public streaming catalog.
+            </p>
+            
+            <div style="overflow-x: auto;">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Youtube Proof</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-moderation-tbody">
+                  <!-- Pending tracks rows here -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Right side: Ads performance counters -->
+          <div style="display: flex; flex-direction: column; gap: 24px;">
+            <div class="glass-panel">
+              <h3><i class="fa-solid fa-rectangle-ad" style="color:#00b4d8;"></i> Ads Monetization Analytics</h3>
+              <p style="color: var(--text-muted); font-size: 13px;">Track impressions and accumulated ads income.</p>
+              
+              <div class="analytics-grid" style="grid-template-columns: 1fr; gap: 12px; margin-top: 12px;">
+                <div class="metric-card" style="padding:14px;">
+                  <span class="metric-label">Audio Ads Plays ($0.10)</span>
+                  <span class="metric-value" id="admin-metric-audio-ads">0</span>
+                </div>
+                <div class="metric-card" style="padding:14px;">
+                  <span class="metric-label">Banner Impressions ($0.01)</span>
+                  <span class="metric-value" id="admin-metric-banner-ads">0</span>
+                </div>
+                <div class="metric-card" style="padding:14px;">
+                  <span class="metric-label">Video Ads Plays ($0.05)</span>
+                  <span class="metric-value" id="admin-metric-video-ads">0</span>
+                </div>
+                <div class="metric-card" style="padding:14px; border-color: var(--spotify-green);">
+                  <span class="metric-label" style="color: var(--spotify-green);">Total Accumulated Ads Income</span>
+                  <span class="metric-value" id="admin-metric-total-revenue" style="color: var(--spotify-green);">$0.00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BILLING VIEW -->
+      <div id="billing-view" class="view-section">
+        <div class="section-header" style="text-align: center; display: block; margin-bottom: 8px;">
+          <h2 class="section-title" style="font-size: 28px;">Select Subscription Plan</h2>
+          <p style="color: var(--text-muted); margin-top: 8px;">Upgrade to Premium for an uninterrupted chilling experience.</p>
+        </div>
+
+        <div class="premium-grid">
+          <!-- Free Plan -->
+          <div class="premium-card" id="plan-free-card">
+            <div class="premium-header">
+              <h3 style="font-size: 20px;">Tmusic Free Plan</h3>
+              <div class="premium-price">$0.00 <span>/ month</span></div>
+            </div>
+            <div class="premium-features">
+              <div class="premium-feature-item">
+                <i class="fa-solid fa-check"></i>
+                <span>Listen to all approved catalog songs</span>
+              </div>
+              <div class="premium-feature-item" style="color: var(--text-muted);">
+                <i class="fa-solid fa-times" style="color: #ef4444;"></i>
+                <span>Standard audio quality streams</span>
+              </div>
+              <div class="premium-feature-item" style="color: var(--text-muted);">
+                <i class="fa-solid fa-times" style="color: #ef4444;"></i>
+                <span>Interrupted by Audio/Video ads</span>
+              </div>
+              <div class="premium-feature-item" style="color: var(--text-muted);">
+                <i class="fa-solid fa-times" style="color: #ef4444;"></i>
+                <span>No offline caches or downloads</span>
+              </div>
+            </div>
+            <button class="btn-secondary" id="billing-btn-free" style="width: 100%;">Current Plan</button>
+          </div>
+
+          <!-- Premium Plan -->
+          <div class="premium-card premium-tier" id="plan-premium-card" style="border-color: var(--spotify-green);">
+            <div class="premium-header">
+              <h3 style="font-size: 20px; color: var(--spotify-green);">Tmusic Premium VIP</h3>
+              <div class="premium-price">$9.99 <span>/ month</span></div>
+            </div>
+            <div class="premium-features">
+              <div class="premium-feature-item">
+                <i class="fa-solid fa-check"></i>
+                <span>Ad-free listening (Zero interruptions)</span>
+              </div>
+              <div class="premium-feature-item">
+                <i class="fa-solid fa-check"></i>
+                <span>Ultra High-Fi audio stream encodes</span>
+              </div>
+              <div class="premium-feature-item">
+                <i class="fa-solid fa-check"></i>
+                <span>Offline Listening (Cache & encrypt tracks)</span>
+              </div>
+              <div class="premium-feature-item">
+                <i class="fa-solid fa-check"></i>
+                <span>Sync multi-tab Jam sessions directly</span>
+              </div>
+            </div>
+            <button class="btn-accent" id="billing-btn-premium" style="width: 100%;">
+              Upgrade to Premium
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT PANEL - FRIEND ACTIVITY -->
+    <div class="friend-panel">
+      <h3 style="font-size: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+        <i class="fa-solid fa-heart-pulse" style="color: #ef4444; margin-right: 6px;"></i> Live Activity
+      </h3>
+      <div id="friend-activity-container" style="display: flex; flex-direction: column; gap: 14px;">
+        <!-- Dynamic Friend items -->
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM PLAYBACK CONTROL BAR -->
+  <div class="playback-bar">
+    
+    <!-- Left track cover art info -->
+    <div class="playback-track-info">
+      <img id="playback-img" src="https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=100" class="playback-track-img" alt="Artwork">
+      <div class="playback-track-details">
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span id="playback-title" class="playback-track-title">Starlight Symphony</span>
+          <!-- Favorite Liked Heart button (Spotify extension) -->
+          <button class="control-btn" id="player-btn-like" style="width:20px; height:20px; font-size:13px; color:var(--text-muted);" title="Add to Liked Songs">
+            <i class="fa-regular fa-heart"></i>
+          </button>
+        </div>
+        <span id="playback-artist" class="playback-track-artist">Aether Flow</span>
+      </div>
+      <!-- Offline Cache Download -->
+      <button class="control-btn" id="player-btn-download" title="Download for Offline" style="margin-left: 8px;">
+        <i class="fa-solid fa-arrow-down-to-bracket"></i>
+      </button>
+    </div>
+
+    <!-- Center playback buttons & sliders -->
+    <div class="playback-center-controls">
+      <div class="control-buttons">
+        <button class="control-btn" id="player-btn-shuffle" title="Shuffle"><i class="fa-solid fa-shuffle"></i></button>
+        <button class="control-btn" id="player-btn-prev" title="Previous"><i class="fa-solid fa-backward-step"></i></button>
+        <button class="control-btn control-btn-play" id="player-btn-play" title="Play/Pause"><i class="fa-solid fa-play"></i></button>
+        <button class="control-btn" id="player-btn-next" title="Next"><i class="fa-solid fa-forward-step"></i></button>
+        <button class="control-btn" id="player-btn-repeat" title="Repeat"><i class="fa-solid fa-repeat"></i></button>
+      </div>
+
+      <div class="progress-container">
+        <span id="player-time-current">0:00</span>
+        <div class="progress-slider-bg" id="player-progress-bg">
+          <div class="progress-slider-fill" id="player-progress-fill"></div>
+        </div>
+        <span id="player-time-total">0:00</span>
+      </div>
+    </div>
+
+    <!-- Right utility controls (EQ selector, Lyrics modal toggle, queue, volume) -->
+    <div class="playback-right-controls">
+      <div class="equalizer-bar-container" id="player-equalizer">
+        <div class="eq-bar"></div>
+        <div class="eq-bar"></div>
+        <div class="eq-bar"></div>
+        <div class="eq-bar"></div>
+      </div>
+      
+      <!-- EQ Preset Selector (Spotify extension) -->
+      <select id="player-eq-select" class="eq-select-menu" title="Equalizer Preset">
+        <option value="acoustic">Chilling Acoustic</option>
+        <option value="bass">Bass Booster</option>
+        <option value="pop">Pop Vocal</option>
+        <option value="electronic">Cyber Beats</option>
+      </select>
+
+      <button class="control-btn" id="player-btn-lyrics" title="Synced Lyrics">
+        <i class="fa-solid fa-microphone"></i>
+      </button>
+
+      <!-- Volume control -->
+      <div class="volume-container">
+        <i class="fa-solid fa-volume-high" id="player-volume-icon" style="cursor:pointer;" title="Mute Toggle"></i>
+        <div class="progress-slider-bg" id="player-volume-bg" style="width: 70px;">
+          <div class="progress-slider-fill" id="player-volume-fill" style="width: 70px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LYRICS LIGHTBOX PANEL -->
+  <div class="lyrics-modal" id="lyrics-lightbox">
+    <div class="lyrics-container">
+      <button class="close-lyrics-btn" id="lyrics-close-btn">
+        <i class="fa-solid fa-times"></i>
+      </button>
+      <div id="lyrics-text-content">
+        <!-- Karaoke sync lyrics display lines -->
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS IMPORT -->
+  <script src="js/database.js"></script>
+  <script src="js/services.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
